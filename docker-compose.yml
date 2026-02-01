@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend
+    networks:
+      - rl_net
+
+  envoy:
+    image: envoyproxy/envoy:v1.30-latest
+    container_name: envoy
+    depends_on:
+      - backend
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml
+    command: ["-c", "/etc/envoy/envoy.yaml", "--log-level", "info"]
+    ports:
+      - "8080:8080"
+    networks:
+      - rl_net
+
+networks:
+  rl_net:
+    driver: bridge
